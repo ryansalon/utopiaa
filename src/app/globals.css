@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F2F6F3;
+  --surface-elevated: #FFFFFF;
+  --ink: #102820;
+  --ink-muted: #496358;
+  --border: #DCE6DF;
+  --pine: #102820;
+  --pine-hover: #0A1B15;
+  --matcha: #1F6E50;
+  --matcha-hover: #17573E;
+  --matcha-soft: #E5F3EC;
+  --calamansi: #D98E26;
+  --calamansi-soft: #FDF4E3;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-border: var(--border);
+  --color-pine: var(--pine);
+  --color-pine-hover: var(--pine-hover);
+  --color-matcha: var(--matcha);
+  --color-matcha-hover: var(--matcha-hover);
+  --color-matcha-soft: var(--matcha-soft);
+  --color-calamansi: var(--calamansi);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-hanken), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-azeret), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  caret-color: var(--matcha);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background-color: var(--pine);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 2px solid var(--matcha);
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar themed to Hibok botanical mist */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C3D3C9;
+  border-radius: 9999px;
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9AB3A4;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
