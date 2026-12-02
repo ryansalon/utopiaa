@@ -1,30 +1,24 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk, Azeret_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { CafeProvider } from "@/context/CafeContext";
 
-const bricolage = Bricolage_Grotesque({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-bricolage",
+  variable: "--font-geist",
   display: "swap",
 });
 
-const hanken = Hanken_Grotesk({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-hanken",
-  display: "swap",
-});
-
-const azeret = Azeret_Mono({
-  subsets: ["latin"],
-  variable: "--font-azeret",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Utopia Café — Cliffside Coffee & White Island View · Mambajao, Camiguin",
+  title: "Utopia Café — Brgy. Quiboro, Mambajao, Camiguin",
   description:
-    "Perched in Brgy. Quiboro near the Mt. Hibok-Hibok Volcano Observatory. Specialty coffee, toasted banana bread, sunset pre-orders, and panoramic views of White Island.",
+    "Cliffside specialty coffee & house-baked pastries overlooking White Island. Open daily 08:00–20:00 in Brgy. Quiboro, Mambajao, Camiguin.",
 };
 
 export default function RootLayout({
@@ -33,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${hanken.variable} ${azeret.variable}`}>
-      <body className="bg-[var(--bg)] text-[var(--ink)] antialiased selection:bg-[#102820] selection:text-white">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+      <body className="bg-[var(--bg)] text-[var(--ink)] antialiased selection:bg-[#0E1A15] selection:text-white">
         <CafeProvider>{children}</CafeProvider>
       </body>
     </html>

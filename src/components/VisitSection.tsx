@@ -1,114 +1,109 @@
 "use client";
 
 import React from "react";
-import { MapPin, Phone, Clock, Navigation, Bike, Compass, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Navigation } from "lucide-react";
 import { CAFE_INFO } from "@/data/cafe";
 
 export function VisitSection() {
   return (
-    <section id="visit" className="py-20 sm:py-28 bg-white">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left: Location Details & Primary Map Action */}
-          <div className="lg:col-span-5">
-            <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)]">
-              Find us on the Quiboro cliffside.
-            </h2>
-            <p className="mt-4 text-base text-[var(--ink-muted)] leading-relaxed">
-              Just above Mambajao town proper along the Mt. Hibok-Hibok Volcano Observatory road. Easy scooter parking out front and breezy deck tables overlooking White Island.
-            </p>
+    <section id="visit" className="bg-white border-b border-[var(--border)]">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left 5 Columns: Coordinates & Hours */}
+          <div className="lg:col-span-5 px-5 sm:px-10 py-16 sm:py-24 border-b lg:border-b-0 lg:border-r border-[var(--border)] flex flex-col justify-between">
+            <div>
+              <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.04em] leading-[1.03] text-[var(--ink)]">
+                Visit Quiboro.
+              </h2>
+              <p className="mt-4 text-base text-[var(--ink-muted)] leading-relaxed max-w-[42ch]">
+                Perched above Mambajao along the Mt. Hibok-Hibok Volcano Observatory road, with scooter and car parking beside the deck.
+              </p>
 
-            <div className="mt-8 space-y-4">
-              <div className="flex items-start gap-3.5">
-                <MapPin className="h-5 w-5 text-[var(--matcha)] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-semibold text-[var(--ink)]">
-                    {CAFE_INFO.location.barangay}, {CAFE_INFO.location.municipality}, {CAFE_INFO.location.province}
-                  </p>
-                  <p className="text-sm text-[var(--ink-muted)]">{CAFE_INFO.location.landmark}</p>
-                  <p className="font-mono text-xs text-[var(--ink-muted)] mt-0.5">
-                    Plus Code: {CAFE_INFO.location.plusCode}
-                  </p>
+              <dl className="mt-10 border-t border-[var(--border)] divide-y divide-[var(--border)] text-sm">
+                <div className="py-4 flex justify-between gap-6">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] pt-0.5">
+                    Address
+                  </dt>
+                  <dd className="text-right text-[var(--ink)] font-medium">
+                    {CAFE_INFO.location.barangay}, {CAFE_INFO.location.municipality}, Camiguin
+                    <div className="font-mono text-xs text-[var(--ink-muted)] font-normal mt-0.5">
+                      {CAFE_INFO.location.plusCode}
+                    </div>
+                  </dd>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3.5">
-                <Clock className="h-5 w-5 text-[var(--matcha)] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-semibold text-[var(--ink)]">Open {CAFE_INFO.hours.summary}</p>
-                  <p className="text-sm text-[var(--ink-muted)]">
-                    Peak sunset window: {CAFE_INFO.hours.sunsetWindow}
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)] mt-1">{CAFE_INFO.hours.note}</p>
+                <div className="py-4 flex justify-between gap-6">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] pt-0.5">
+                    Hours
+                  </dt>
+                  <dd className="text-right text-[var(--ink)] font-mono tabular-nums">
+                    {CAFE_INFO.hours.summary}
+                    <div className="font-sans text-xs text-[var(--ink-muted)] mt-0.5">
+                      Sunset window: {CAFE_INFO.hours.sunsetWindow}
+                    </div>
+                  </dd>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3.5">
-                <Phone className="h-5 w-5 text-[var(--matcha)] shrink-0 mt-0.5" />
-                <div>
-                  <a
-                    href={CAFE_INFO.contact.phoneHref}
-                    className="text-sm font-semibold text-[var(--ink)] hover:text-[var(--matcha)] transition-colors tabular-nums"
-                  >
-                    {CAFE_INFO.contact.phoneDisplay}
-                  </a>
-                  <p className="text-xs text-[var(--ink-muted)]">Call or text for group sunset tables</p>
+                <div className="py-4 flex justify-between gap-6">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] pt-0.5">
+                    Contact
+                  </dt>
+                  <dd className="text-right">
+                    <a
+                      href={CAFE_INFO.contact.phoneHref}
+                      className="font-mono text-[var(--ink)] hover:text-[var(--matcha)] transition-colors tabular-nums"
+                    >
+                      {CAFE_INFO.contact.phoneDisplay}
+                    </a>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-10">
               <a
                 href={CAFE_INFO.location.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--pine)] hover:bg-[var(--pine-hover)] text-white px-6 py-3 text-sm font-semibold transition-colors"
+                className="group btn-pine px-6 text-sm"
               >
                 <Navigation className="h-4 w-4" />
-                <span>Get Directions in Google Maps</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <span>Open in Google Maps</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </div>
 
-          {/* Right: Practical Island Rider Guide */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--border)]">
-                <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                  Getting up the hill
-                </h3>
-                <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  Mambajao · Camiguin
-                </span>
-              </div>
+          {/* Right 7 Columns: Architectural Rider & Route Table */}
+          <div className="lg:col-span-7 px-5 sm:px-10 py-16 sm:py-24 bg-[var(--surface)]/55">
+            <div className="flex items-baseline justify-between gap-4 pb-6 border-b border-[var(--border)]">
+              <h3 className="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink)]">
+                Getting up the hill
+              </h3>
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                Mambajao · Camiguin
+              </span>
+            </div>
 
-              <div className="mt-5 divide-y divide-[var(--border)]">
-                {CAFE_INFO.gettingHere.map((route, idx) => (
-                  <div key={route.id} className="py-5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <div className="flex items-start gap-3.5">
-                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white border border-[var(--border)] text-[var(--matcha)]">
-                        {idx === 0 ? (
-                          <Bike className="h-4 w-4" />
-                        ) : idx === 1 ? (
-                          <Navigation className="h-4 w-4" />
-                        ) : (
-                          <Compass className="h-4 w-4" />
-                        )}
-                      </span>
-                      <div>
-                        <h4 className="text-base font-semibold text-[var(--ink)]">{route.title}</h4>
-                        <p className="mt-1 text-sm text-[var(--ink-muted)] leading-relaxed max-w-lg">
-                          {route.detail}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 self-start rounded-full bg-white border border-[var(--border)] px-3 py-1 font-mono text-xs text-[var(--ink)] tabular-nums">
-                      {route.estimate}
-                    </span>
+            <div className="divide-y divide-[var(--border)]">
+              {CAFE_INFO.gettingHere.map((route) => (
+                <div
+                  key={route.id}
+                  className="py-7 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                >
+                  <div className="max-w-lg">
+                    <h4 className="font-display text-lg font-medium tracking-[-0.02em] text-[var(--ink)]">
+                      {route.title}
+                    </h4>
+                    <p className="mt-2 text-sm text-[var(--ink-muted)] leading-relaxed">
+                      {route.detail}
+                    </p>
                   </div>
-                ))}
-              </div>
+                  <span className="shrink-0 self-start font-mono text-xs text-[var(--ink)] bg-white border border-[var(--border)] rounded-[3px] px-3 py-1.5 tabular-nums">
+                    {route.estimate}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
