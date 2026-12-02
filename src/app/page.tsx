@@ -11,6 +11,7 @@ import { ItemCustomizeModal } from "@/components/ItemCustomizeModal";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { AiBaristaWidget } from "@/components/AiBaristaWidget";
 import { OrderToast } from "@/components/OrderToast";
+import { FlyToCartLayer } from "@/components/FlyToCartLayer";
 
 export default function HomePage() {
   return (
@@ -34,12 +35,13 @@ export default function HomePage() {
 
       <Footer />
 
-      {/* Interactive Overlays */}
+      {/* Interactive Overlays & Parabolic Fly-to-Cart Layer */}
       <CartDrawer />
       <ItemCustomizeModal />
       <CheckoutModal />
       <AiBaristaWidget />
       <OrderToast />
+      <FlyToCartLayer />
     </div>
   );
 }

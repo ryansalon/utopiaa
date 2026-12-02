@@ -1,184 +1,154 @@
 "use client";
 
-import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Sparkles, Star, MapPin, Sun, Sunset, Clock } from "lucide-react";
+import React, { useRef } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, Sparkles, Plus } from "lucide-react";
 import { CAFE_INFO } from "@/data/cafe";
 import { MENU_ITEMS } from "@/data/menu";
 import { useCafe } from "@/context/CafeContext";
 
 export function HeroSection() {
   const { timeMood, setTimeMood, setIsChatOpen, addToCart } = useCafe();
+  const sectionRef = useRef<HTMLElement | null>(null);
 
-  const featuredPairing =
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.07]);
+
+  const featuredItem =
     timeMood === "sunset"
-      ? {
-          label: "5 PM Golden Hour Pairing",
-          item: MENU_ITEMS.find((m) => m.id === "utopia-spanish-latte") ?? MENU_ITEMS[0],
-          note: "Pre-order ahead for the 4:30 PM cliffside sunset rush.",
-        }
-      : {
-          label: "8 AM Highland Pairing",
-          item: MENU_ITEMS.find((m) => m.id === "toasted-banana-bread") ?? MENU_ITEMS[0],
-          note: "Warm off the griddle with clear White Island visibility.",
-        };
+      ? MENU_ITEMS.find((m) => m.id === "utopia-spanish-latte") ?? MENU_ITEMS[0]
+      : MENU_ITEMS.find((m) => m.id === "toasted-banana-bread") ?? MENU_ITEMS[0];
 
   return (
-    <section className="relative min-h-[92vh] sm:min-h-screen w-full flex flex-col justify-end overflow-hidden bg-[#0A1914]">
-      {/* Interactive Atmospheric Photography Crossfade */}
-      <div className="absolute inset-0">
+    <section
+      ref={sectionRef}
+      className="relative min-h-[96vh] sm:min-h-screen w-full flex flex-col justify-end overflow-hidden bg-[#0A1510]"
+    >
+      {/* Full-bleed gallery photograph with subtle scroll parallax — zero bulky floating overlays */}
+      <motion.div
+        style={{ y: bgY, scale: bgScale }}
+        className="absolute inset-0 will-change-transform"
+      >
         <AnimatePresence mode="sync">
           <motion.img
             key={timeMood}
             src={timeMood === "sunset" ? "/images/hero-sunset.jpg" : "/images/hero-morning.jpg"}
             alt={
               timeMood === "sunset"
-                ? "Utopia Café cliffside wooden terrace at 5 PM sunset overlooking White Island and the Bohol Sea"
-                : "Utopia Café cliffside terrace in crisp morning light overlooking White Island, Camiguin"
+                ? "Utopia Café cliffside deck at 5 PM sunset overlooking White Island, Camiguin"
+                : "Utopia Café cliffside deck in 8 AM highland morning light overlooking White Island"
             }
-            initial={{ opacity: 0, scale: 1.04 }}
+            initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         </AnimatePresence>
 
-        {/* Botanical forest-shadow scrim for crisp legibility */}
+        {/* Clean architectural gradient scrim anchored at the bottom */}
         <div
           className={`absolute inset-0 transition-colors duration-700 ${
             timeMood === "sunset"
-              ? "bg-gradient-to-t from-[#091712]/92 via-[#0D1E18]/44 to-[#0A1914]/30"
-              : "bg-gradient-to-t from-[#091712]/88 via-[#0C1D17]/36 to-[#0A1914]/25"
+              ? "bg-gradient-to-t from-[#08120E]/92 via-[#0A1712]/32 to-[#0A1510]/24"
+              : "bg-gradient-to-t from-[#08120E]/88 via-[#0A1712]/28 to-[#0A1510]/20"
           }`}
         />
-      </div>
+      </motion.div>
 
-      {/* Main Content Container */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 pt-28 pb-10 sm:pb-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-          {/* Left 8 Columns — Display Typography & Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-8 text-white"
-          >
-            {/* Verified Fact Strip */}
-            <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/90">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Star className="h-4 w-4 fill-[#F0AC4A] text-[#F0AC4A]" />
-                <span className="tabular-nums font-semibold">{CAFE_INFO.rating.score}</span>
-                <span className="text-white/75 tabular-nums">({CAFE_INFO.rating.reviewCount} Google reviews)</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-white/85">
-                <MapPin className="h-4 w-4 text-[#5ED39F]" />
-                <span>Brgy. Quiboro, Mambajao · White Island Overlook</span>
-              </span>
-            </div>
+      {/* Architectural Headline + Bottom 1px Hairline Control Strip */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-10 pt-36 pb-8 sm:pb-10 text-white">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-4xl"
+        >
+          <h1 className="font-display text-[2.85rem] sm:text-6xl lg:text-[5.25rem] font-medium leading-[0.98] tracking-[-0.045em]">
+            Highland coffee above White Island.
+          </h1>
+          <p className="mt-5 max-w-[48ch] text-base sm:text-lg leading-[1.55] text-white/80 font-normal">
+            Specialty espresso, house-baked banana bread, and panoramic views from the Quiboro ridge near Mt. Hibok-Hibok.
+          </p>
+        </motion.div>
 
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.35rem] font-semibold leading-[1.03] tracking-[-0.035em] max-w-3xl">
-              Highland coffee on the cliff above White Island.
-            </h1>
+        {/* Crisp 1px Architectural Bottom Rail */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-10 sm:mt-14 pt-6 border-t border-white/22 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+        >
+          {/* Left: Verified Data Coordinates */}
+          <div className="lg:col-span-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-white/80 tabular-nums">
+            <span>{CAFE_INFO.rating.score} ★ / {CAFE_INFO.rating.reviewCount} REVIEWS</span>
+            <span className="text-white/35">|</span>
+            <span>08:00 – 20:00</span>
+            <span className="text-white/35 hidden sm:inline">|</span>
+            <span className="hidden sm:inline">6PG5+W5W</span>
+          </div>
 
-            <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-white/85">
-              Perched near the Mt. Hibok-Hibok Volcano Observatory. Order specialty espresso, toasted banana bread, and savory plates ahead for morning breeze or the 5 PM Camiguin sunset.
-            </p>
-
-            {/* Primary & Secondary Actions */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <a
-                href="#menu"
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--matcha)] hover:bg-[var(--matcha-hover)] text-white px-6 py-3.5 text-sm sm:text-base font-semibold transition-all active:scale-[0.98]"
-              >
-                <span>Browse Menu &amp; Order</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
+          {/* Center: Minimal Inline Morning / Sunset Switcher + Featured Quick-Add */}
+          <div className="lg:col-span-4 flex flex-wrap items-center justify-between lg:justify-center gap-4">
+            <div className="inline-flex items-center border border-white/25 rounded-[4px] p-0.5 bg-black/25 backdrop-blur-sm">
               <button
                 type="button"
-                onClick={() => setIsChatOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-[#0A1914]/50 hover:bg-[#0A1914]/75 text-white px-6 py-3.5 text-sm sm:text-base font-medium backdrop-blur-sm transition-colors cursor-pointer"
+                onClick={() => setTimeMood("morning")}
+                className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.04em] rounded-[2px] transition-colors cursor-pointer ${
+                  timeMood === "morning" ? "bg-white text-[#0E1A15] font-semibold" : "text-white/75 hover:text-white"
+                }`}
               >
-                <Sparkles className="h-4 w-4 text-[#F0AC4A]" />
-                <span>Ask AI Barista</span>
+                08:00 Morning
+              </button>
+              <button
+                type="button"
+                onClick={() => setTimeMood("sunset")}
+                className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.04em] rounded-[2px] transition-colors cursor-pointer ${
+                  timeMood === "sunset" ? "bg-white text-[#0E1A15] font-semibold" : "text-white/75 hover:text-white"
+                }`}
+              >
+                17:00 Sunset
               </button>
             </div>
-          </motion.div>
 
-          {/* Right 4 Columns — Interactive Daylight/Sunset Switcher & Live Pairing */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 flex flex-col gap-3"
-          >
-            <div className="rounded-2xl border border-white/18 bg-[#0A1914]/70 backdrop-blur-md p-4 text-white">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-xs font-medium text-white/80 inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-[#F0AC4A]" />
-                  <span>Preview the Cliffside Light</span>
-                </span>
-                <span className="font-mono text-[11px] text-white/70 tabular-nums">
-                  {CAFE_INFO.hours.summary}
-                </span>
-              </div>
+            <button
+              type="button"
+              onClick={(e) => addToCart(featuredItem, undefined, 1, e.currentTarget)}
+              className="inline-flex items-center gap-2 text-xs text-white/88 hover:text-white transition-colors cursor-pointer group"
+            >
+              <span className="underline underline-offset-4 decoration-white/35 group-hover:decoration-white">
+                {featuredItem.name}
+              </span>
+              <span className="inline-flex items-center gap-0.5 font-mono text-[11px] px-2 py-0.5 border border-white/30 rounded-[3px] group-hover:bg-white group-hover:text-[#0E1A15] transition-colors tabular-nums">
+                <Plus className="h-3 w-3" />
+                ₱{featuredItem.price}
+              </span>
+            </button>
+          </div>
 
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-black/35 p-1">
-                <button
-                  type="button"
-                  onClick={() => setTimeMood("morning")}
-                  className={`relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                    timeMood === "morning" ? "text-[#102820]" : "text-white/75 hover:text-white"
-                  }`}
-                >
-                  {timeMood === "morning" && (
-                    <motion.span
-                      layoutId="hero-mood-pill"
-                      className="absolute inset-0 rounded-lg bg-white"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    />
-                  )}
-                  <Sun className="relative z-10 h-3.5 w-3.5" />
-                  <span className="relative z-10">8 AM Morning</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTimeMood("sunset")}
-                  className={`relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                    timeMood === "sunset" ? "text-white" : "text-white/75 hover:text-white"
-                  }`}
-                >
-                  {timeMood === "sunset" && (
-                    <motion.span
-                      layoutId="hero-mood-pill"
-                      className="absolute inset-0 rounded-lg bg-[var(--matcha)]"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    />
-                  )}
-                  <Sunset className="relative z-10 h-3.5 w-3.5" />
-                  <span className="relative z-10">5 PM Sunset</span>
-                </button>
-              </div>
-
-              {/* Contextual Pairing Quick-Add */}
-              <div className="mt-3.5 pt-3.5 border-t border-white/15 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-[#F0AC4A]">{featuredPairing.label}</p>
-                  <p className="text-sm font-semibold text-white truncate">{featuredPairing.item.name}</p>
-                  <p className="text-xs text-white/70 line-clamp-1">{featuredPairing.note}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => addToCart(featuredPairing.item)}
-                  className="shrink-0 rounded-full bg-white hover:bg-[var(--surface)] text-[#102820] px-3.5 py-2 text-xs font-semibold font-mono tabular-nums transition-transform active:scale-95 cursor-pointer"
-                >
-                  +₱{featuredPairing.item.price}
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+          {/* Right: Precision Actions */}
+          <div className="lg:col-span-4 flex flex-wrap items-center lg:justify-end gap-2.5">
+            <a
+              href="#menu"
+              className="group btn-white px-6 text-sm"
+            >
+              <span>Order Menu</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setIsChatOpen(true)}
+              className="btn-ghost-light px-5 text-sm"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#E8A44A]" />
+              <span>AI Barista</span>
+            </button>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

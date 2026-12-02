@@ -22,13 +22,23 @@ export interface CartItem {
   summary: string;
 }
 
+export interface FlyingItemPayload {
+  id: string;
+  image: string;
+  name: string;
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+}
+
 export interface CafeOrder {
   id: string;
   createdAt: string;
   customerName: string;
   customerPhone: string;
   fulfillment: FulfillmentType;
-  fulfillmentDetail: string; // e.g., "4:30 PM Sunset Slot", "Table 4", "Brgy. Poblacion"
+  fulfillmentDetail: string;
   paymentMethod: PaymentMethod;
   paymentStatus: "paid" | "pay-at-counter";
   paymentReference: string;
@@ -54,7 +64,17 @@ interface CafeContextValue {
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
-  addToCart: (item: MenuItem, customization?: CustomizationSelection, quantity?: number) => void;
+  cartButtonRef: React.RefObject<HTMLButtonElement | null>;
+  flyingItems: FlyingItemPayload[];
+  removeFlyingItem: (id: string) => void;
+  cartCatchCount: number;
+  notifyCartCatch: () => void;
+  addToCart: (
+    item: MenuItem,
+    customization?: CustomizationSelection,
+    quantity?: number,
+    sourceEl?: HTMLElement | null
+  ) => void;
   updateQuantity: (cartKey: string, delta: number) => void;
   removeFromCart: (cartKey: string) => void;
   clearCart: () => void;
@@ -130,16 +150,27 @@ export function CafeProvider({ children }: { children: React.ReactNode }) {
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const [flyingItems, setFlyingItems] = useState<FlyingItemPayload[]>([]);
+  const [cartCatchCount, setCartCatchCount] = useState(0);
+
+  const cartButtonRef = useRef<HTMLButtonElement | null>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMessage(null), 2600);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 2800);
   }, []);
 
-  // Load persisted cart & orders on mount
+  const removeFlyingItem = useCallback((id: string) => {
+    setFlyingItems((prev) => prev.filter((f) => f.id !== id));
+  }, []);
+
+  const notifyCartCatch = useCallback(() => {
+    setCartCatchCount((c) => c + 1);
+  }, []);
+
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
@@ -151,10 +182,9 @@ export function CafeProvider({ children }: { children: React.ReactNode }) {
       const savedActive = localStorage.getItem(ACTIVE_ORDER_KEY);
       if (savedActive) setActiveOrderId(savedActive);
     } catch {
-      // Ignore storage read issues in restricted environments
+      // Ignore storage read issues
     }
 
-    // Real-time cross-tab sync for the /kitchen pitch demo
     if (typeof BroadcastChannel !== "undefined") {
       const ch = new BroadcastChannel(CHANNEL_NAME);
       channelRef.current = ch;
@@ -202,7 +232,7 @@ export function CafeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addToCart = useCallback(
-    (item: MenuItem, customization?: CustomizationSelection, quantity = 1) => {
+    (item: MenuItem, customization?: CustomizationSelection, quantity = 1, sourceEl?: HTMLElement | null) => {
       const effectiveCustomization: CustomizationSelection | undefined = item.customizable
         ? {
             temperature: customization?.temperature ?? item.defaultTemp ?? "Iced",
@@ -217,6 +247,29 @@ export function CafeProvider({ children }: { children: React.ReactNode }) {
       const summary = formatCustomizationSummary(effectiveCustomization);
       const unitPrice = item.price + calculateCustomizationExtra(effectiveCustomization);
       const cartKey = `${item.id}::${summary}`;
+
+      // Launch parabolic fly-to-cart arc if origin + target button are mounted and reduced motion is off
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const targetRect = cartButtonRef.current?.getBoundingClientRect();
+      if (!prefersReduced && sourceEl && targetRect && targetRect.width > 0) {
+        const srcRect = sourceEl.getBoundingClientRect();
+        const flight: FlyingItemPayload = {
+          id: `fly-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          image: item.image,
+          name: item.name,
+          startX: srcRect.left + srcRect.width / 2,
+          startY: srcRect.top + srcRect.height / 2,
+          endX: targetRect.left + targetRect.width / 2,
+          endY: targetRect.top + targetRect.height / 2,
+        };
+        setFlyingItems((prev) => [...prev, flight]);
+      } else {
+        setCartCatchCount((c) => c + 1);
+      }
 
       setCart((prev) => {
         const existing = prev.find((c) => c.cartKey === cartKey);
@@ -380,6 +433,11 @@ export function CafeProvider({ children }: { children: React.ReactNode }) {
         cart,
         cartCount,
         cartSubtotal,
+        cartButtonRef,
+        flyingItems,
+        removeFlyingItem,
+        cartCatchCount,
+        notifyCartCatch,
         addToCart,
         updateQuantity,
         removeFromCart,

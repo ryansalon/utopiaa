@@ -29,7 +29,7 @@ const PAYMENT_OPTIONS: {
     id: "gcash",
     name: "GCash",
     detail: "Instant QR or mobile verification",
-    badge: "Most Popular",
+    badge: "Popular",
     icon: <Smartphone className="h-4 w-4 text-[#007DFE]" />,
   },
   {
@@ -48,17 +48,17 @@ const PAYMENT_OPTIONS: {
   },
   {
     id: "cash",
-    name: "Pay at Counter (Cash)",
+    name: "Pay at Counter",
     detail: "Settle upon arrival at Utopia Café",
-    badge: "In-Person",
+    badge: "Cash",
     icon: <Banknote className="h-4 w-4 text-[var(--calamansi)]" />,
   },
 ];
 
 const STATUS_STEPS: { id: CafeOrder["status"]; label: string }[] = [
-  { id: "received", label: "Order Received" },
-  { id: "brewing", label: "Barista Brewing" },
-  { id: "ready", label: "Ready for You" },
+  { id: "received", label: "Received" },
+  { id: "brewing", label: "Brewing" },
+  { id: "ready", label: "Ready" },
 ];
 
 export function CheckoutModal() {
@@ -112,8 +112,7 @@ export function CheckoutModal() {
 
     setError(null);
     setStep("processing");
-
-    await new Promise((resolve) => setTimeout(resolve, 1400));
+    await new Promise((resolve) => setTimeout(resolve, 1300));
 
     placeOrder({
       customerName,
@@ -134,29 +133,29 @@ export function CheckoutModal() {
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0A1914]/65 backdrop-blur-xs p-0 sm:p-4"
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0A1510]/65 backdrop-blur-xs p-0 sm:p-4"
         onClick={() => setIsCheckoutOpen(false)}
       >
         <motion.div
           role="dialog"
           aria-modal="true"
           aria-label="Utopia Café Checkout"
-          initial={{ opacity: 0, y: 24, scale: 0.98 }}
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 16, scale: 0.98 }}
-          transition={{ duration: 0.22 }}
+          exit={{ opacity: 0, y: 12, scale: 0.98 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-[var(--border)] shadow-2xl"
+          className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-[8px] sm:rounded-[6px] bg-white border border-[var(--border)] shadow-[var(--shadow-float)]"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--border)]">
             <div>
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                {step === "receipt" ? "Order Confirmed" : "Complete Your Order"}
+              <h2 className="font-display text-xl font-medium tracking-[-0.03em] text-[var(--ink)]">
+                {step === "receipt" ? "Order Confirmed" : "Checkout"}
               </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--ink-muted)] mt-0.5">
                 {fulfillment === "sunset-preorder"
-                  ? `Sunset Pre-Order · ${sunsetSlot} Arrival`
+                  ? `Sunset Pre-Order · ${sunsetSlot}`
                   : fulfillment === "pickup"
                   ? "Counter Pickup · Brgy. Quiboro"
                   : fulfillment === "dine-in"
@@ -168,7 +167,7 @@ export function CheckoutModal() {
               type="button"
               onClick={() => setIsCheckoutOpen(false)}
               aria-label="Close checkout"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-white text-[var(--ink)] hover:border-[var(--pine)] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -177,11 +176,10 @@ export function CheckoutModal() {
           <div className="p-6">
             {step === "details" && (
               <form onSubmit={handleSubmitPayment} className="space-y-6">
-                {/* Guest Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="checkout-name" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
-                      Your Name
+                    <label htmlFor="checkout-name" className="block font-mono text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)] mb-1.5">
+                      Guest Name
                     </label>
                     <input
                       id="checkout-name"
@@ -189,12 +187,12 @@ export function CheckoutModal() {
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="e.g., Marco Reyes"
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:bg-white focus:border-[var(--matcha)] focus:outline-none"
+                      placeholder="Marco Reyes"
+                      className="w-full h-10 rounded-[4px] border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--ink)] focus:border-[var(--pine)] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label htmlFor="checkout-phone" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                    <label htmlFor="checkout-phone" className="block font-mono text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)] mb-1.5">
                       Mobile Number (PH)
                     </label>
                     <input
@@ -204,31 +202,30 @@ export function CheckoutModal() {
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="0917 000 0000"
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] font-mono focus:bg-white focus:border-[var(--matcha)] focus:outline-none"
+                      className="w-full h-10 rounded-[4px] border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--ink)] font-mono focus:border-[var(--pine)] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="checkout-notes" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
-                    Arrival or Seating Note (Optional)
+                  <label htmlFor="checkout-notes" className="block font-mono text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)] mb-1.5">
+                    Arrival / Seating Note (Optional)
                   </label>
                   <input
                     id="checkout-notes"
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="e.g., Hoping for a White Island sunset rail spot!"
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:bg-white focus:border-[var(--matcha)] focus:outline-none"
+                    placeholder="Hoping for a White Island sunset rail table"
+                    className="w-full h-10 rounded-[4px] border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--ink)] focus:border-[var(--pine)] focus:outline-none"
                   />
                 </div>
 
-                {/* Payment Method Picker */}
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-2.5">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] mb-2.5">
                     Payment Method
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {PAYMENT_OPTIONS.map((opt) => {
                       const active = paymentMethod === opt.id;
                       return (
@@ -236,18 +233,18 @@ export function CheckoutModal() {
                           key={opt.id}
                           type="button"
                           onClick={() => setPaymentMethod(opt.id)}
-                          className={`rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                          className={`rounded-[4px] border p-3.5 text-left transition-colors cursor-pointer ${
                             active
-                              ? "border-[var(--matcha)] bg-[var(--matcha-soft)] ring-1 ring-[var(--matcha)]"
-                              : "border-[var(--border)] bg-[var(--surface)]/60 hover:border-[var(--pine)]"
+                              ? "border-[var(--pine)] bg-[var(--surface)] ring-1 ring-[var(--pine)]"
+                              : "border-[var(--border)] bg-white hover:border-[var(--pine)]"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
+                            <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink)]">
                               {opt.icon}
                               <span>{opt.name}</span>
                             </span>
-                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-muted)] border border-[var(--border)]">
+                            <span className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                               {opt.badge}
                             </span>
                           </div>
@@ -257,54 +254,52 @@ export function CheckoutModal() {
                     })}
                   </div>
 
-                  {/* Interactive Payment Preview Box */}
                   {(paymentMethod === "gcash" || paymentMethod === "maya") && (
-                    <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex items-center gap-4">
-                      <div className="h-16 w-16 rounded-xl bg-white border border-[var(--border)] flex items-center justify-center shrink-0">
-                        <QrCode className="h-10 w-10 text-[var(--ink)]" />
+                    <div className="mt-3 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-4 flex items-center gap-4">
+                      <div className="h-14 w-14 rounded-[4px] bg-white border border-[var(--border)] flex items-center justify-center shrink-0">
+                        <QrCode className="h-9 w-9 text-[var(--ink)]" />
                       </div>
                       <div className="text-xs space-y-1">
-                        <p className="font-semibold text-[var(--ink)]">
-                          {paymentMethod === "gcash" ? "GCash Express Merchant" : "Maya QR Merchant"} · Utopia Café
+                        <p className="font-medium text-[var(--ink)]">
+                          {paymentMethod === "gcash" ? "GCash Express" : "Maya QR"} · Utopia Café
                         </p>
-                        <p className="text-[var(--ink-muted)]">
-                          Merchant Ref: <span className="font-mono text-[var(--ink)]">0960 480 7823</span> · Amount:{" "}
-                          <span className="font-mono font-semibold text-[var(--ink)]">₱{total}</span>
+                        <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                          0960 480 7823 · ₱{total}
                         </p>
-                        <p className="text-[11px] text-[var(--matcha)] font-medium">
-                          Interactive demo mode — confirms instantly &amp; sends directly to the Barista Board.
+                        <p className="text-[11px] text-[var(--matcha)]">
+                          Interactive demo — confirms instantly &amp; syncs to /kitchen.
                         </p>
                       </div>
                     </div>
                   )}
 
                   {paymentMethod === "card" && (
-                    <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 grid grid-cols-2 gap-3">
+                    <div className="mt-3 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-4 grid grid-cols-2 gap-3">
                       <div className="col-span-2">
-                        <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">
+                        <label className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
                           Card Number (Demo)
                         </label>
                         <input
                           type="text"
                           value={`4532 •••• •••• ${cardLast4}`}
                           onChange={(e) => setCardLast4(e.target.value.slice(-4))}
-                          className="w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 font-mono text-xs text-[var(--ink)]"
+                          className="w-full h-9 rounded-[4px] border border-[var(--border)] bg-white px-3 font-mono text-xs text-[var(--ink)]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">Expiry</label>
+                        <label className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">Expiry</label>
                         <input
                           type="text"
                           defaultValue="08 / 28"
-                          className="w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 font-mono text-xs text-[var(--ink)]"
+                          className="w-full h-9 rounded-[4px] border border-[var(--border)] bg-white px-3 font-mono text-xs text-[var(--ink)]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">CVC</label>
+                        <label className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">CVC</label>
                         <input
                           type="text"
                           defaultValue="419"
-                          className="w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 font-mono text-xs text-[var(--ink)]"
+                          className="w-full h-9 rounded-[4px] border border-[var(--border)] bg-white px-3 font-mono text-xs text-[var(--ink)]"
                         />
                       </div>
                     </div>
@@ -312,20 +307,19 @@ export function CheckoutModal() {
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-xl bg-[#FEF3F2] border border-[#FECDCA] px-4 py-2.5 text-xs font-medium text-[#B42318]">
+                  <p role="alert" className="rounded-[4px] bg-[#FEF3F2] border border-[#FECDCA] px-4 py-2.5 text-xs font-medium text-[#B42318]">
                     {error}
                   </p>
                 )}
 
-                {/* Order Summary & Submit */}
                 <div className="pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
                     <ShieldCheck className="h-4 w-4 text-[var(--matcha)] shrink-0" />
-                    <span>PayMongo-ready checkout flow</span>
+                    <span>PayMongo-ready checkout</span>
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--pine)] hover:bg-[var(--pine-hover)] text-white px-7 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98] cursor-pointer tabular-nums"
+                    className="btn-pine px-7 h-11 text-sm tabular-nums"
                   >
                     <span>
                       {paymentMethod === "cash"
@@ -339,50 +333,49 @@ export function CheckoutModal() {
 
             {step === "processing" && (
               <div className="py-16 text-center space-y-4">
-                <Loader2 className="mx-auto h-10 w-10 animate-spin text-[var(--matcha)]" />
-                <h3 className="font-display text-2xl font-semibold text-[var(--ink)]">
-                  Sending order to the Quiboro baristas...
+                <Loader2 className="mx-auto h-9 w-9 animate-spin text-[var(--matcha)]" />
+                <h3 className="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink)]">
+                  Sending to the Quiboro baristas...
                 </h3>
                 <p className="text-sm text-[var(--ink-muted)]">
-                  Verifying {paymentMethod.toUpperCase()} payment and locking in your order ticket.
+                  Confirming {paymentMethod.toUpperCase()} payment and issuing your ticket.
                 </p>
               </div>
             )}
 
             {step === "receipt" && activeOrder && (
               <div className="space-y-6">
-                {/* Confirmation Banner */}
-                <div className="rounded-2xl bg-[var(--pine)] text-white p-5 flex items-start justify-between gap-4">
+                <div className="rounded-[4px] bg-[var(--pine)] text-white p-5 flex items-start justify-between gap-4">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80">
-                      <CheckCircle2 className="h-4 w-4 text-[#5ED39F]" />
+                    <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase text-white/75">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#5ED39F]" />
                       <span>
                         {activeOrder.paymentStatus === "paid"
-                          ? `Paid via ${activeOrder.paymentMethod.toUpperCase()} · Ref ${activeOrder.paymentReference}`
-                          : `Pay at Counter · Ref ${activeOrder.paymentReference}`}
+                          ? `${activeOrder.paymentMethod} Paid · ${activeOrder.paymentReference}`
+                          : `Cash Counter · ${activeOrder.paymentReference}`}
                       </span>
                     </div>
-                    <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight">
+                    <p className="mt-1.5 font-mono text-2xl font-medium tracking-tight">
                       #{activeOrder.id}
                     </p>
-                    <p className="mt-1 text-xs text-white/80">
+                    <p className="mt-1 text-xs text-white/75">
                       {activeOrder.customerName} · {activeOrder.fulfillmentDetail}
                     </p>
                   </div>
-                  <span className="rounded-full bg-white/15 px-3 py-1 font-mono text-sm font-semibold tabular-nums">
+                  <span className="font-mono text-base font-medium tabular-nums">
                     ₱{activeOrder.total}
                   </span>
                 </div>
 
-                {/* Live Order Status Tracker */}
-                <div className="rounded-2xl border border-[var(--border)] bg-white p-5">
+                {/* Live Barista Status */}
+                <div className="rounded-[4px] border border-[var(--border)] bg-white p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] flex items-center gap-1.5">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-[var(--matcha)]" />
-                      <span>Live Barista Status</span>
+                      <span>Live Status</span>
                     </span>
-                    <span className="text-xs font-semibold capitalize text-[var(--matcha)]">
-                      {activeOrder.status === "completed" ? "Picked Up / Served" : activeOrder.status}
+                    <span className="font-mono text-xs uppercase font-medium text-[var(--matcha)]">
+                      {activeOrder.status === "completed" ? "Completed" : activeOrder.status}
                     </span>
                   </div>
 
@@ -392,13 +385,13 @@ export function CheckoutModal() {
                       return (
                         <div key={st.id} className="space-y-2">
                           <div
-                            className={`h-2 rounded-full transition-colors duration-300 ${
+                            className={`h-[3px] transition-colors duration-300 ${
                               reached ? "bg-[var(--matcha)]" : "bg-[var(--border)]"
                             }`}
                           />
                           <p
-                            className={`text-xs font-medium ${
-                              reached ? "text-[var(--ink)]" : "text-[var(--ink-muted)]"
+                            className={`font-mono text-[11px] uppercase ${
+                              reached ? "text-[var(--ink)] font-medium" : "text-[var(--ink-muted)]"
                             }`}
                           >
                             {st.label}
@@ -409,14 +402,14 @@ export function CheckoutModal() {
                   </div>
                 </div>
 
-                {/* Itemized Digital Receipt */}
-                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5 text-sm">
+                {/* Itemized Receipt */}
+                <div className="rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5 text-sm">
                   {activeOrder.items.map((it, idx) => (
                     <div key={`${it.id}-${idx}`} className="flex justify-between gap-3">
                       <div>
                         <span className="font-mono text-xs text-[var(--ink-muted)] mr-2">{it.quantity}×</span>
                         <span className="font-medium text-[var(--ink)]">{it.name}</span>
-                        {it.summary && <p className="text-xs text-[var(--ink-muted)] ml-6">{it.summary}</p>}
+                        {it.summary && <p className="font-mono text-[11px] text-[var(--ink-muted)] ml-6">{it.summary}</p>}
                       </div>
                       <span className="font-mono text-sm tabular-nums text-[var(--ink)]">
                         ₱{it.unitPrice * it.quantity}
@@ -429,27 +422,26 @@ export function CheckoutModal() {
                       <span className="font-mono">₱{activeOrder.deliveryFee}</span>
                     </div>
                   )}
-                  <div className="flex justify-between font-semibold text-[var(--ink)] pt-2.5 border-t border-[var(--border)]">
+                  <div className="flex justify-between font-medium text-[var(--ink)] pt-2.5 border-t border-[var(--border)]">
                     <span>Total</span>
                     <span className="font-mono tabular-nums">₱{activeOrder.total}</span>
                   </div>
                 </div>
 
-                {/* Pitch Action */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
                   <Link
                     href="/kitchen"
                     target="_blank"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[var(--pine)] bg-white hover:bg-[var(--surface)] text-[var(--pine)] px-5 py-2.5 text-xs font-semibold transition-colors"
+                    className="w-full sm:w-auto btn-outline h-10 min-h-0 px-4 text-xs"
                   >
                     <Coffee className="h-3.5 w-3.5" />
-                    <span>View Live on Barista Board (/kitchen)</span>
+                    <span>Open Barista Board (/kitchen)</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </Link>
                   <button
                     type="button"
                     onClick={() => setIsCheckoutOpen(false)}
-                    className="w-full sm:w-auto rounded-full bg-[var(--pine)] text-white px-6 py-2.5 text-sm font-semibold cursor-pointer"
+                    className="w-full sm:w-auto btn-pine h-10 min-h-0 px-6 text-sm"
                   >
                     Done
                   </button>
